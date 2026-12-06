@@ -1,4 +1,5 @@
 from app.modules.module_3.base import HasatTemel
+from app.modules.module_3.repository import HasatVeriDeposu
 
 
 # Tahıl hasatlarını temsil eden sınıf
@@ -44,9 +45,9 @@ class SebzeHasat(HasatTemel):
             raise ValueError("Raf ömrü sıfırdan büyük olmalıdır.")
         self._raf_omru_gun = deger
 
-    # Kalitesi düşük sebzenin raf ömrü yarıya iner
+        # Kalitesi düşük sebzenin raf ömrü yarıya iner
     def raf_omru_gun_hesapla(self):
-        if self.kalite == "dusuk":
+        if self.kalite == HasatTemel.GECERLI_KALITELER[0]:
             return self.raf_omru_gun // 2
         return self.raf_omru_gun
 
@@ -81,3 +82,54 @@ class MeyveHasat(HasatTemel):
     # Meyvenin özet bilgisini metin olarak döndürür
     def aciklama_olustur(self):
         return f"Meyve: {self.urun_adi}, {self.miktar_kg} kg, kalibre {self.kalibre}"
+    
+
+    # Geçersiz durum geçişi denendiğinde fırlatılan hata
+class GecersizDurumGecisiHatasi(Exception):
+    pass
+
+
+# Hasat iş kurallarını yöneten servis sınıfı
+class HasatServisi:
+    KAYDEDILDI, DEPODA, BOZULDU, SATILDI = HasatTemel.GECERLI_DURUMLAR
+
+    IZINLI_GECISLER = {
+        KAYDEDILDI: (DEPODA, BOZULDU),
+        DEPODA: (BOZULDU, SATILDI),
+        BOZULDU: (),
+        SATILDI: (),
+    }
+
+    def __init__(self, depo):
+        self._depo = depo
+
+    # Boş bir veri deposuyla yeni servis oluşturur
+    @classmethod
+    def bos_servis_olustur(cls):
+        return cls(HasatVeriDeposu())
+
+    # Bir durumdan diğerine geçişin izinli olup olmadığını söyler
+    @staticmethod
+    def gecis_izinli_mi(mevcut_durum, yeni_durum):
+        return yeni_durum in HasatServisi.IZINLI_GECISLER.get(mevcut_durum, ())
+
+    # Yeni hasat kaydını depoya ekler ve kaydı döndürür
+    def hasat_kaydi_olustur(self, hasat):
+        self._depo.ekle(hasat)
+        return hasat
+
+    # Kaydı depoya alır, yani durumunu depoda yapar
+    def depoya_al(self, hasat_id):
+        return self._durum_degistir(hasat_id, self.DEPODA)
+
+    # Kaydı bozuldu olarak işaretler
+    def bozuldu_isaretle(self, hasat_id):
+        return self._durum_degistir(hasat_id, self.BOZULDU)
+
+    # Geçişe izin varsa kaydın durumunu değiştirir
+    def _durum_degistir(self, hasat_id, yeni_durum):
+        hasat = self._depo.id_ile_bul(hasat_id)
+        if not self.gecis_izinli_mi(hasat.durum, yeni_durum):
+            raise GecersizDurumGecisiHatasi(f"{hasat.durum} durumundan {yeni_durum} durumuna geçilemez.")
+        hasat.durum = yeni_durum
+        return hasat
