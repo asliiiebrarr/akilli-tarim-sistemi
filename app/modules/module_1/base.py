@@ -57,6 +57,24 @@ class ParselTabani(ABC):
         if yeni_durum not in self.GECISLER[self._durum]:
             raise GecersizDurumGecisiHatasi(f"{self._durum} -> {yeni_durum} geçişi yapılamaz")
         self._durum = yeni_durum
+
+
+
+            # Boş parsele ürün ekerek durumu ekili yapar
+    def ekim_yap(self, urun_adi):
+        if not isinstance(urun_adi, str) or not urun_adi.strip():
+            raise ValueError("Ürün adı boş olamaz")
+        self.durum = "ekili"
+        self._urun_adi = urun_adi.strip()
+
+    # Parselin hasada hazır olup olmadığını söyler
+    def hasada_hazir_mi(self):
+        return self._durum == "hasada_hazir"
+
+    # Hasattan sonra parseli boşaltır ve ürün adını siler
+    def temizle(self):
+        self.durum = "bos"
+        self._urun_adi = None
     @staticmethod
     def alan_dogrula(deger):
         if not isinstance(deger, (int, float)) or deger <= 0:

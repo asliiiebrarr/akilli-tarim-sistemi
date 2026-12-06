@@ -76,3 +76,26 @@ class MeyveBahcesiParseli(ParselTabani):
         return self.agac_sayisi * self.VERIM_KG_AGAC
     def su_ihtiyaci_litre(self):
         return self.agac_sayisi * self.SU_LITRE_AGAC
+
+    # Parsel iş kurallarını yöneten servis sınıfı
+class ParselServisi:
+    # Servisi, verilen depoyla çalışacak şekilde oluşturur
+    def __init__(self, depo):
+        self._depo = depo
+
+    # Yeni parseli depoya ekler ve geri döndürür
+    def parsel_ekle(self, parsel):
+        self._depo.ekle(parsel)
+        return parsel
+
+    # Kimliği verilen parsele ürün eker
+    def urun_ek(self, parsel_id, urun_adi):
+        parsel = self._depo.bul(parsel_id)
+        parsel.ekim_yap(urun_adi)
+        return parsel
+
+    # Parselin durumunu izin verilen geçişlerle günceller
+    def durum_guncelle(self, parsel_id, yeni_durum):
+        parsel = self._depo.bul(parsel_id)
+        parsel.durum = yeni_durum
+        return parsel
