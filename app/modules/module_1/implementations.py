@@ -99,3 +99,28 @@ class ParselServisi:
         parsel = self._depo.bul(parsel_id)
         parsel.durum = yeni_durum
         return parsel
+
+
+
+        # Verilen ürünün ekili olduğu parselleri listeler
+    def urune_gore_listele(self, urun_adi):
+        aranan = urun_adi.strip().lower()
+        return [p for p in self._depo.tumunu_getir() if p.urun_adi and p.urun_adi.lower() == aranan]
+
+    # Boş olmayan parsellerin toplam alanını dekar olarak verir
+    def toplam_ekili_alan(self):
+        return sum(p.alan_dekar for p in self._depo.tumunu_getir() if p.durum != "bos")
+
+    # Hasada hazır parselleri listeler
+    def hasada_hazir_parseller(self):
+        return [p for p in self._depo.tumunu_getir() if p.hasada_hazir_mi()]
+
+    # Parselin ekili olup olmadığını söyler (Modül 2 kullanır)
+    def ekili_mi(self, parsel_id):
+        return self._depo.bul(parsel_id).durum != "bos"
+
+    # Hasattan sonra parseli boşaltır (Modül 3 kullanır)
+    def parseli_bosalt(self, parsel_id):
+        parsel = self._depo.bul(parsel_id)
+        parsel.temizle()
+        return parsel
