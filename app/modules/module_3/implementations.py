@@ -133,3 +133,41 @@ class HasatServisi:
             raise GecersizDurumGecisiHatasi(f"{hasat.durum} durumundan {yeni_durum} durumuna geçilemez.")
         hasat.durum = yeni_durum
         return hasat
+        # Depoda bekleyen ürünlerin toplam miktarını hesaplar
+    def depodaki_toplam_miktar(self, urun_adi=None):
+        kayitlar = self._depo.duruma_gore_filtrele(self.DEPODA)
+        if urun_adi is not None:
+            kayitlar = [k for k in kayitlar if k.urun_adi.lower() == urun_adi.lower()]
+        return sum(k.miktar_kg for k in kayitlar)
+
+    # Verilen kaliteye sahip kayıtları listeler
+    def kaliteye_gore_listele(self, kalite):
+        if kalite not in HasatTemel.GECERLI_KALITELER:
+            raise ValueError("Geçersiz kalite değeri.")
+        return self._depo.kaliteye_gore_filtrele(kalite)
+
+    # Parseldeki hasatları ürün bazında toplayan rapor üretir
+    def parsele_gore_verim_raporu(self, parsel_id):
+        kayitlar = [k for k in self._depo.hepsini_getir() if k.parsel_id == parsel_id]
+        urun_toplamlari = {}
+        for kayit in kayitlar:
+            urun_toplamlari[kayit.urun_adi] = urun_toplamlari.get(kayit.urun_adi, 0) + kayit.miktar_kg
+        return {
+            "parsel_id": parsel_id,
+            "kayit_sayisi": len(kayitlar),
+            "toplam_kg": sum(urun_toplamlari.values()),
+            "urunler": urun_toplamlari,
+        }
+
+    # Dönüm başına verimi kg olarak hesaplar
+    @staticmethod
+    def verim_hesapla(toplam_kg, alan_donum):
+        if alan_donum <= 0:
+            raise ValueError("Alan sıfırdan büyük olmalıdır.")
+        return toplam_kg / alan_donum
+
+    # Depodaki ürünleri raf ömrüne göre kısadan uzuna sıralar
+    def raf_omru_raporu(self):
+        kayitlar = self._depo.duruma_gore_filtrele(self.DEPODA)
+        rapor = [(k.aciklama_olustur(), k.raf_omru_gun_hesapla()) for k in kayitlar]
+        return sorted(rapor, key=lambda satir: satir[1])
