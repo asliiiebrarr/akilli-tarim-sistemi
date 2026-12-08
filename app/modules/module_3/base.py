@@ -10,7 +10,7 @@ class HasatTemel(ABC):
         self._parsel_id = parsel_id
         self.urun_adi = urun_adi
         self.miktar_kg = miktar_kg
-        self._kalite = kalite
+        self.kalite = kalite
         self.durum = durum
 
     @property
