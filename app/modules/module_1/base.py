@@ -89,3 +89,14 @@ class ParselTabani(ABC):
     @abstractmethod
     def su_ihtiyaci_litre(self):
         pass
+
+
+
+        # Dekar cinsinden alanı hektara çevirir
+    @staticmethod
+    def dekar_hektar(dekar):
+        return dekar / 10
+
+    # Parselin kısa bilgi metnini verir
+    def __str__(self):
+        return f"{type(self).__name__}({self._ad}, {self._alan_dekar} dekar, {self._durum})"
