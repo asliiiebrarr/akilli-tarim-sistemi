@@ -108,6 +108,49 @@ class MeyveBahcesiParseli(ParselTabani):
     # Ağaç sayısına göre gerekli su miktarını hesaplar
     def su_ihtiyaci_litre(self):
         return self.agac_sayisi * self.SU_LITRE_AGAC
+# Sera içinde yetişen parsel türü
+class SeraParseli(ParselTabani):
+    VERIM_KG_DEKAR = 8000
+    BUYUME_GUN = 120
+    SU_LITRE_DEKAR = 40000
+    EN_DUSUK_SICAKLIK = 5
+    EN_YUKSEK_SICAKLIK = 45
+    SICAK_SU_ARTISI_YUZDE = 20
+
+    # Sera parselini oluşturur ve sera sıcaklığını doğrulayarak kaydeder
+    def __init__(self, parsel_id, ad, alan_dekar, toprak_turu, sera_sicakligi, urun_adi=None, durum="bos"):
+        super().__init__(parsel_id, ad, alan_dekar, toprak_turu, urun_adi, durum)
+        self.sera_sicakligi = sera_sicakligi
+
+    # Sera sıcaklığını derece olarak döndürür
+    @property
+    def sera_sicakligi(self):
+        return self._sera_sicakligi
+
+    # Sıcaklığın izin verilen aralıkta bir sayı olmasını sağlar
+    @sera_sicakligi.setter
+    def sera_sicakligi(self, deger):
+        if not isinstance(deger, (int, float)):
+            raise ValueError("Sera sıcaklığı sayı olmalı")
+        if deger < self.EN_DUSUK_SICAKLIK or deger > self.EN_YUKSEK_SICAKLIK:
+            raise ValueError("Sera sıcaklığı 5 ile 45 derece arasında olmalı")
+        self._sera_sicakligi = deger
+
+    # Seranın büyüme süresini verir
+    def buyume_suresi_gun(self):
+        return self.BUYUME_GUN
+
+    # Alana göre tahmini sera verimini hesaplar
+    def tahmini_verim_kg(self):
+        return self.alan_dekar * self.VERIM_KG_DEKAR
+
+    # Sıcaklık 30 dereceyi aşarsa su ihtiyacını yüzde 20 artırır
+    def su_ihtiyaci_litre(self):
+        taban = self.alan_dekar * self.SU_LITRE_DEKAR
+        if self.sera_sicakligi > 30:
+            return taban + taban * self.SICAK_SU_ARTISI_YUZDE // 100
+        return taban
+
 
 
 # Parsel iş kurallarını yöneten servis sınıfı
@@ -116,6 +159,7 @@ class ParselServisi:
         "tahil": TahilParseli,
         "sebze": SebzeParseli,
         "meyve": MeyveBahcesiParseli,
+        "sera": SeraParseli,
     }
 
     # Servisi, verilen depoyla çalışacak şekilde oluşturur
@@ -182,3 +226,25 @@ class ParselServisi:
         for veri in veri_listesi:
             servis.parsel_ekle(cls.sozlukten_parsel(veri))
         return servis
+
+            # Toprak türüne göre toplam alanı dekar olarak verir
+    def toprak_turune_gore_alan(self, toprak_turu):
+        aranan = toprak_turu.strip().lower()
+        return sum(p.alan_dekar for p in self._depo.tumunu_getir() if p.toprak_turu == aranan)
+
+    # Her durumdaki parsel sayısını sözlük olarak verir
+    def durum_sayilari(self):
+        sayilar = {durum: 0 for durum in ParselTabani.GECERLI_DURUMLAR}
+        for p in self._depo.tumunu_getir():
+            sayilar[p.durum] += 1
+        return sayilar
+
+    # Parselin alanını doğrulayarak günceller
+    def alan_guncelle(self, parsel_id, yeni_alan):
+        parsel = self._depo.bul(parsel_id)
+        parsel.alan_dekar = yeni_alan
+        return parsel
+
+    # Parseli depodan siler
+    def parsel_sil(self, parsel_id):
+        self._depo.sil(parsel_id)
