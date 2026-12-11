@@ -1,22 +1,29 @@
-# akilli-tarim-sistemi
 # Akıllı Tarım Yönetim Sistemi
 
-Bir çiftliğin parsellerini, sulama planlarını, hasatlarını ve ürün satışlarını yöneten nesne yönelimli Python projesi (Hitit Üniversitesi, Nesne Yönelimli Programlama dersi).
+Bir çiftliğin parsellerini, sulama planlarını, hasatlarını ve satışlarını yöneten Nesne Yönelimli Programlama dersi projesi.
 
-## Modül 3: Hasat ve Depo (`app/modules/module_3`)
+## Modül 1: Parsel Yönetim Modülü
 
-- `base.py`: soyut `HasatTemel` sınıfı
-- `implementations.py`: `TahilHasat`, `SebzeHasat`, `MeyveHasat` alt sınıfları ve `HasatServisi`
-- `repository.py`: `HasatVeriDeposu`
+Parsellerin, toprak bilgilerinin ve ekili ürünlerin yönetimi. Yol: `app/modules/module_1`
 
-## Bağımlılıklar
+- `base.py`: soyut `ParselTabani` sınıfı
+- `implementations.py`: `TahilParseli`, `SebzeParseli`, `MeyveBahcesiParseli`, `SeraParseli` ve `ParselServisi`
+- `repository.py`: `ParselDeposu` (ekleme, silme, arama, filtreleme, JSON kaydetme)
+- `rapor.py`: `ParselRaporu`
+- `exceptions.py`: özel hata sınıfları
+- `demo.py`: çalışır demo senaryosu
 
-Python 3.10 veya üzeri. Ek paket gerekmez (sadece standart kütüphane).
+## Gereksinimler
 
-## Nasıl çalıştırılır
+- Python 3.10 veya üstü
+- Ek paket gerekmez, yalnızca standart kütüphane kullanılır
 
-Testler için proje kök klasöründe:
+## Çalıştırma
 
-    python -m unittest tests.test_module_3 -v
+Proje ana klasöründe:
 
-Windows'ta `python` çalışmazsa `py` kullanılabilir.
+    python -m app.modules.module_1.demo
+
+## Testler
+
+    python -m unittest discover -s tests -t . -v
