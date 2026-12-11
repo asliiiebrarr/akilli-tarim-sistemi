@@ -207,7 +207,35 @@ class RepositoryTesti(unittest.TestCase):
 
     def test_hepsini_getirme(self):
         self.assertEqual(len(self.depo.hepsini_getir()), 3)
+     
+     # Depodan çıkış testleri
+class DepodanCikisTesti(unittest.TestCase):
+    def setUp(self):
+        self.servis = HasatServisi.bos_servis_olustur()
+        self.servis.hasat_kaydi_olustur(TahilHasat(1, 1, "buğday", 500, YUKSEK, 12))
+        self.servis.depoya_al(1)
 
+    def test_kismi_cikis_miktari_dusurur(self):
+        self.servis.depodan_cikar(1, 200)
+        self.assertEqual(self.servis.depodaki_toplam_miktar(), 300)
+
+    def test_tamami_cikarsa_satildi_olur(self):
+        hasat = self.servis.depodan_cikar(1, 500)
+        self.assertEqual(hasat.durum, HasatServisi.SATILDI)
+        self.assertEqual(self.servis.depodaki_toplam_miktar(), 0)
+
+    def test_fazla_cikis_reddedilir(self):
+        with self.assertRaises(ValueError):
+            self.servis.depodan_cikar(1, 501)
+
+    def test_sifir_veya_negatif_cikis_reddedilir(self):
+        with self.assertRaises(ValueError):
+            self.servis.depodan_cikar(1, 0)
+
+    def test_depoda_olmayan_urun_cikarilamaz(self):
+        self.servis.hasat_kaydi_olustur(SebzeHasat(2, 1, "domates", 100, ORTA, 10))
+        with self.assertRaises(GecersizDurumGecisiHatasi):
+            self.servis.depodan_cikar(2, 50)   
 
 if __name__ == "__main__":
     unittest.main()

@@ -171,3 +171,17 @@ class HasatServisi:
         kayitlar = self._depo.duruma_gore_filtrele(self.DEPODA)
         rapor = [(k.aciklama_olustur(), k.raf_omru_gun_hesapla()) for k in kayitlar]
         return sorted(rapor, key=lambda satir: satir[1])
+    
+        # Depodan belirli miktarda ürün çıkarır, fazla çıkışı reddeder
+    def depodan_cikar(self, hasat_id, miktar_kg):
+        hasat = self._depo.id_ile_bul(hasat_id)
+        if hasat.durum != self.DEPODA:
+            raise GecersizDurumGecisiHatasi("Sadece depodaki ürün çıkarılabilir.")
+        if miktar_kg <= 0:
+            raise ValueError("Çıkış miktarı sıfırdan büyük olmalıdır.")
+        if miktar_kg > hasat.miktar_kg:
+            raise ValueError("Depodaki miktardan fazla ürün çıkarılamaz.")
+        if miktar_kg == hasat.miktar_kg:
+            return self._durum_degistir(hasat_id, self.SATILDI)
+        hasat.miktar_kg = hasat.miktar_kg - miktar_kg
+        return hasat

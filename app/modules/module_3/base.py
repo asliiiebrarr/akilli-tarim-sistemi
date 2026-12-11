@@ -44,7 +44,7 @@ class HasatTemel(ABC):
     @durum.setter
     def durum(self,deger):
         if deger not in self.GECERLI_DURUMLAR:
-            raise ValueError("Gecersiz durum :kaydedildi, depolandı, bozuldu ya da satıldı olmalı ")   
+            raise ValueError("Geçersiz durum: kaydedildi, depolandı, bozuldu veya satıldı olmalıdır.")
         self._durum =  deger
     @property
     def hasat_id(self):

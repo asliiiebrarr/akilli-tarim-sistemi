@@ -1,10 +1,8 @@
 from app.modules.module_3.base import HasatTemel
 
-
 # Aranan kayıt bulunamayınca fırlatılan hata
 class KayitBulunamadiHatasi(Exception):
     pass
-
 
 # Hasat kayıtlarını sözlükte tutan veri deposu sınıfı
 class HasatVeriDeposu:
