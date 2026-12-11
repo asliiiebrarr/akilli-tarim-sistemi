@@ -1,8 +1,10 @@
 from app.modules.module_1.base import ParselTabani
+from app.modules.module_1.repository import ParselDeposu
 
 
 # Tahıl ekilen parsel türü
 class TahilParseli(ParselTabani):
+    TUR_ADI = "tahil"
     VERIM_KG_DEKAR = 400
     BUYUME_GUN = 180
     SU_LITRE_DEKAR = 250000
@@ -36,9 +38,14 @@ class TahilParseli(ParselTabani):
     def su_ihtiyaci_litre(self):
         return self.alan_dekar * self.SU_LITRE_DEKAR
 
+    # Tahıl türünü özel değer olarak verir
+    def ozel_deger(self):
+        return self.tahil_turu
+
 
 # Sebze ekilen parsel türü
 class SebzeParseli(ParselTabani):
+    TUR_ADI = "sebze"
     VERIM_KG_DEKAR = 3000
     BUYUME_GUN = 90
     SULAMA_LITRE_DEKAR = 20000
@@ -73,9 +80,14 @@ class SebzeParseli(ParselTabani):
         sulama_sayisi = self.BUYUME_GUN // self.sulama_sikligi_gun
         return sulama_sayisi * self.alan_dekar * self.SULAMA_LITRE_DEKAR
 
+    # Sulama sıklığını özel değer olarak verir
+    def ozel_deger(self):
+        return self.sulama_sikligi_gun
+
 
 # Meyve ağacı dikili parsel türü
 class MeyveBahcesiParseli(ParselTabani):
+    TUR_ADI = "meyve"
     VERIM_KG_AGAC = 40
     BUYUME_GUN = 365
     SU_LITRE_AGAC = 15000
@@ -108,8 +120,15 @@ class MeyveBahcesiParseli(ParselTabani):
     # Ağaç sayısına göre gerekli su miktarını hesaplar
     def su_ihtiyaci_litre(self):
         return self.agac_sayisi * self.SU_LITRE_AGAC
+
+    # Ağaç sayısını özel değer olarak verir
+    def ozel_deger(self):
+        return self.agac_sayisi
+
+
 # Sera içinde yetişen parsel türü
 class SeraParseli(ParselTabani):
+    TUR_ADI = "sera"
     VERIM_KG_DEKAR = 8000
     BUYUME_GUN = 120
     SU_LITRE_DEKAR = 40000
@@ -151,6 +170,9 @@ class SeraParseli(ParselTabani):
             return taban + taban * self.SICAK_SU_ARTISI_YUZDE // 100
         return taban
 
+    # Sera sıcaklığını özel değer olarak verir
+    def ozel_deger(self):
+        return self.sera_sicakligi
 
 
 # Parsel iş kurallarını yöneten servis sınıfı
@@ -227,7 +249,7 @@ class ParselServisi:
             servis.parsel_ekle(cls.sozlukten_parsel(veri))
         return servis
 
-            # Toprak türüne göre toplam alanı dekar olarak verir
+    # Toprak türüne göre toplam alanı dekar olarak verir
     def toprak_turune_gore_alan(self, toprak_turu):
         aranan = toprak_turu.strip().lower()
         return sum(p.alan_dekar for p in self._depo.tumunu_getir() if p.toprak_turu == aranan)
@@ -248,3 +270,33 @@ class ParselServisi:
     # Parseli depodan siler
     def parsel_sil(self, parsel_id):
         self._depo.sil(parsel_id)
+
+    # Depoyu JSON dosyasına kaydeder
+    def json_kaydet(self, yol):
+        self._depo.json_kaydet(yol)
+
+    # JSON dosyasından parselleri yükleyip servis kurar
+    @classmethod
+    def json_yukle(cls, depo, yol):
+        return cls.listeden_kur(depo, ParselDeposu.json_oku(yol))
+
+    # Türe göre parsel sayısını verir
+    def tur_ozeti(self):
+        ozet = {}
+        for p in self._depo.tumunu_getir():
+            ad = type(p).__name__
+            ozet[ad] = ozet.get(ad, 0) + 1
+        return ozet
+
+    # Tüm parsellerin toplam tahmini verimini hesaplar
+    def toplam_verim(self):
+        return sum(p.tahmini_verim_kg() for p in self._depo.tumunu_getir())
+
+    # En büyük alanlı parseli verir, depo boşsa None döner
+    def en_buyuk_parsel(self):
+        parseller = self._depo.tumunu_getir()
+        return max(parseller, key=lambda p: p.alan_dekar) if parseller else None
+
+    # Parselleri alana göre büyükten küçüğe sıralar
+    def alana_gore_sirala(self):
+        return sorted(self._depo.tumunu_getir(), key=lambda p: p.alan_dekar, reverse=True)

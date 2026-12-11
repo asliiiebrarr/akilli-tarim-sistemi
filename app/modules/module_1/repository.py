@@ -1,3 +1,6 @@
+import json
+
+
 from app.modules.module_1.exceptions import ParselBulunamadiHatasi
 
 
@@ -41,3 +44,20 @@ class ParselDeposu:
     def toprak_turune_gore_filtrele(self, toprak_turu):
         aranan = toprak_turu.strip().lower()
         return [p for p in self._parseller.values() if p.toprak_turu == aranan]
+
+
+
+        # Depodaki parselleri sözlük listesi olarak verir
+    def sozluk_listesi(self):
+        return [p.sozluge_cevir() for p in self._parseller.values()]
+
+    # Parselleri JSON dosyasına yazar
+    def json_kaydet(self, yol):
+        with open(yol, "w", encoding="utf-8") as dosya:
+            json.dump(self.sozluk_listesi(), dosya, ensure_ascii=False, indent=2)
+
+    # JSON dosyasındaki veriyi okuyup sözlük listesi olarak verir
+    @staticmethod
+    def json_oku(yol):
+        with open(yol, "r", encoding="utf-8") as dosya:
+            return json.load(dosya)
