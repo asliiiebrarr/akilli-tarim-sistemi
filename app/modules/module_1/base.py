@@ -142,3 +142,25 @@ class ParselTabani(ABC):
     @abstractmethod
     def ozel_deger(self):
         pass
+
+
+
+        # İki parseli kimliğine göre eşit sayar
+    def __eq__(self, diger):
+        if not isinstance(diger, ParselTabani):
+            return NotImplemented
+        return self._parsel_id == diger._parsel_id
+
+    # Kimliğe göre karma değer üretir, sözlükte kullanılabilsin diye
+    def __hash__(self):
+        return hash(self._parsel_id)
+
+    # Parselleri alana göre küçükten büyüğe karşılaştırır
+    def __lt__(self, diger):
+        if not isinstance(diger, ParselTabani):
+            return NotImplemented
+        return self._alan_dekar < diger._alan_dekar
+
+    # Geliştirici için ayrıntılı metin verir
+    def __repr__(self):
+        return f"<{type(self).__name__} id={self._parsel_id} ad={self._ad!r} durum={self._durum}>"
